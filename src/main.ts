@@ -201,13 +201,15 @@ function renderRoleCard(question: string, revealed: boolean): string {
         return `
             <div class="symbol">?</div>
             <h2>Deine Frage</h2>
-            <button type="button" id="reveal">Aufdecken</button>
+            <p class="muted">Decke deine persönliche Frage auf.</p>
+            <button type="button" id="reveal" class="primary-btn" >Aufdecken</button>
         `;
     }
+
     return `
         <div class="symbol">✳</div>
         <h2 class="word">${escapeHtml(question)}</h2>
-        <button type="button" class="secondary" id="hide">Verbergen</button>
+        <button type="button" class="secondary-btn" id="hide">Verbergen</button>
     `;
 }
 
@@ -247,7 +249,10 @@ function renderPlayerView(game: Game, player: number, questionForRound: Question
             <div id="solution" aria-live="polite"></div>
         </section>
 
+      <div class="bottom-actions">
         <button type="button" class="secondary" id="copy-link">Aktuellen Link kopieren</button>
+        <button class="text-btn" id="new-game" type="button">← Neues Spiel erstellen</button>
+      </div>
     `;
 }
 
@@ -255,7 +260,15 @@ function renderPlayer(ticket: Ticket): void {
     const game = ticket.game;
     const questions = getQuestionsForRound(ticket, QUESTIONS);
 
-    app.innerHTML = renderPlayerView(game, ticket.player, questions);
+    app.innerHTML = app.innerHTML = `
+        <main class="shell">
+            ${renderPlayerView(
+        game,
+        ticket.player,
+        questions
+    )}
+        </main>
+    `;
 
     const roleSection = Dom.byId<HTMLElement>('role', app);
     const solutionContainer = Dom.byId<HTMLElement>('solution', app);
@@ -302,6 +315,11 @@ function renderPlayer(ticket: Ticket): void {
     copyButton.onclick = () => {
         void copyText(location.href, copyButton, 'Link kopiert ✓');
     };
+
+    app.querySelector<HTMLButtonElement>("#new-game")!.addEventListener("click", () => {
+        window.history.replaceState({}, "", window.location.pathname);
+        renderHome();
+    });
 }
 
 function renderError(): void {
