@@ -84,9 +84,21 @@ function pickImposters(players: number, imposters: number, seed: number): Set<nu
     chosen.add(id);
   }
 
-  console.log(`Picked imposters: ${[...chosen].join(', ')}`);
-
   return chosen;
+}
+
+function randomnessCheck(game: Game): void {
+    let statistics: Record<number, number> = {};
+    for (let player = 1; player <= game.players; player++) {
+        statistics[player] = 0;
+    }
+    for (let round = 1; round <= 1000000; round++) {
+        const imposters = pickImposters(game.players, game.imposters, roundSeed(game.gameID, round, 'roles'));
+        for (const player of imposters) {
+            statistics[player]++;
+        }
+    }
+    console.log(`Randomness check for game ${game.gameID}:`, statistics);
 }
 
 /** Get word and questions for a round **/
